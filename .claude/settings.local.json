@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "Bash(netstat -ano)",
+      "Bash(python -m streamlit run ui/app.py --server.port 8501 --server.headless true)",
+      "Bash(jobs -l)"
+    ]
+  }
+}
