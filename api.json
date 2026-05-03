@@ -1,0 +1,474 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Intelligent Loan Approval System",
+    "description": "Multi-Agent AI loan approval system powered by Anthropic Claude and LangGraph",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/loan/health": {
+      "get": {
+        "summary": "Health Check",
+        "operationId": "health_check_api_v1_loan_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loan/apply": {
+      "post": {
+        "summary": "Apply For Loan",
+        "description": "Submit a loan application for AI-driven multi-agent evaluation.\nThe system runs the applicant profile, financial risk, loan decision,\nand compliance action agents in sequence and returns a full decision report.",
+        "operationId": "apply_for_loan_api_v1_loan_apply_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoanApplication"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanApplicationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/loan/status/{application_id}": {
+      "get": {
+        "summary": "Get Status",
+        "description": "Placeholder for async status polling in production deployments.",
+        "operationId": "get_status_api_v1_loan_status__application_id__get",
+        "parameters": [
+          {
+            "name": "application_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Application Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApplicantProfileOutput": {
+        "properties": {
+          "income_stability_score": {
+            "type": "number",
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Income Stability Score"
+          },
+          "employment_risk": {
+            "type": "string",
+            "title": "Employment Risk"
+          },
+          "credit_history_summary": {
+            "type": "string",
+            "title": "Credit History Summary"
+          },
+          "application_completeness_flags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Application Completeness Flags"
+          },
+          "raw_analysis": {
+            "type": "string",
+            "title": "Raw Analysis",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "income_stability_score",
+          "employment_risk",
+          "credit_history_summary"
+        ],
+        "title": "ApplicantProfileOutput"
+      },
+      "ComplianceActionOutput": {
+        "properties": {
+          "action_taken": {
+            "type": "string",
+            "title": "Action Taken"
+          },
+          "notification_sent": {
+            "type": "boolean",
+            "title": "Notification Sent"
+          },
+          "case_id": {
+            "type": "string",
+            "title": "Case Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action_taken",
+          "notification_sent",
+          "case_id",
+          "summary"
+        ],
+        "title": "ComplianceActionOutput"
+      },
+      "EmploymentType": {
+        "type": "string",
+        "enum": [
+          "salaried",
+          "self_employed",
+          "unemployed",
+          "retired",
+          "student"
+        ],
+        "title": "EmploymentType"
+      },
+      "FinancialRiskOutput": {
+        "properties": {
+          "debt_to_income_ratio": {
+            "type": "number",
+            "title": "Debt To Income Ratio"
+          },
+          "credit_score_risk_level": {
+            "type": "string",
+            "title": "Credit Score Risk Level"
+          },
+          "loan_amount_risk": {
+            "type": "string",
+            "title": "Loan Amount Risk"
+          },
+          "anomaly_detection": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Anomaly Detection"
+          },
+          "reasoning": {
+            "type": "string",
+            "title": "Reasoning"
+          }
+        },
+        "type": "object",
+        "required": [
+          "debt_to_income_ratio",
+          "credit_score_risk_level",
+          "loan_amount_risk",
+          "reasoning"
+        ],
+        "title": "FinancialRiskOutput"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "LoanApplication": {
+        "properties": {
+          "applicant_id": {
+            "type": "string",
+            "title": "Applicant Id"
+          },
+          "age": {
+            "type": "integer",
+            "maximum": 100,
+            "minimum": 18,
+            "title": "Age",
+            "description": "Applicant age in years"
+          },
+          "income": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "Income",
+            "description": "Annual income in USD"
+          },
+          "employment_type": {
+            "$ref": "#/components/schemas/EmploymentType"
+          },
+          "credit_score": {
+            "type": "integer",
+            "maximum": 850,
+            "minimum": 300,
+            "title": "Credit Score",
+            "description": "FICO credit score"
+          },
+          "loan_amount": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "Loan Amount",
+            "description": "Requested loan amount in USD"
+          },
+          "tenure_months": {
+            "type": "integer",
+            "maximum": 360,
+            "minimum": 6,
+            "title": "Tenure Months",
+            "description": "Loan tenure in months"
+          },
+          "existing_liabilities": {
+            "type": "number",
+            "minimum": 0,
+            "title": "Existing Liabilities",
+            "description": "Total existing liabilities in USD"
+          },
+          "location": {
+            "type": "string",
+            "minLength": 2,
+            "title": "Location",
+            "description": "City, State"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "age",
+          "income",
+          "employment_type",
+          "credit_score",
+          "loan_amount",
+          "tenure_months",
+          "existing_liabilities",
+          "location"
+        ],
+        "title": "LoanApplication"
+      },
+      "LoanApplicationResponse": {
+        "properties": {
+          "application_id": {
+            "type": "string",
+            "title": "Application Id"
+          },
+          "profile_analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApplicantProfileOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinancialRiskOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "loan_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LoanDecisionOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "compliance_action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ComplianceActionOutput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "processing_time_seconds": {
+            "type": "number",
+            "title": "Processing Time Seconds",
+            "default": 0
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "completed"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "application_id"
+        ],
+        "title": "LoanApplicationResponse"
+      },
+      "LoanDecisionEnum": {
+        "type": "string",
+        "enum": [
+          "Approved",
+          "Rejected",
+          "Requires Manual Review"
+        ],
+        "title": "LoanDecisionEnum"
+      },
+      "LoanDecisionOutput": {
+        "properties": {
+          "classification": {
+            "$ref": "#/components/schemas/LoanDecisionEnum"
+          },
+          "risk_score": {
+            "type": "number",
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Risk Score"
+          },
+          "confidence_level": {
+            "type": "number",
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Confidence Level"
+          },
+          "key_decision_factors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Key Decision Factors"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "classification",
+          "risk_score",
+          "confidence_level",
+          "explanation"
+        ],
+        "title": "LoanDecisionOutput"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
